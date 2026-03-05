@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>1000 FPS PRO TRAINER</title>
+    <style>
+        body { margin: 0; background: #0a0a0f; color: white; font-family: Arial; overflow: hidden; }
+        canvas { display: block; cursor: crosshair; }
+        #stats { position: absolute; top: 10; left: 10; pointer-events: none; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div id="stats">
+        FPS: <span id="fps">0</span> | SCORE: <span id="score">0</span><br>
+        <small>Wooting + 540Hz Stress Test</small>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const fpsDisplay = document.getElementById('fps');
+        const scoreDisplay = document.getElementById('score');
+
+        let score = 0;
+        let lastTime = performance.now();
+        let frames = 0;
+        let target = { x: 200, y: 200, radius: 25 };
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function spawnTarget() {
+            target.x = Math.random() * (canvas.width - 100) + 50;
+            target.y = Math.random() * (canvas.height - 100) + 50;
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            const dist = Math.hypot(e.clientX - target.x, e.clientY - target.y);
+            if (dist < target.radius) {
+                score++;
+                scoreDisplay.innerText = score;
+                spawnTarget();
+            }
+        });
+
+        function loop(currentTime) {
+            // FPS Calculation
+            frames++;
+            if (currentTime > lastTime + 1000) {
+                fpsDisplay.innerText = frames;
+                frames = 0;
+                lastTime = currentTime;
+            }
+
+            // High-Speed Drawing
+            ctx.fillStyle = '#0a0a0f';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.beginPath();
+            ctx.arc(target.x, target.y, target.radius, 0, Math.PI * 2);
+            ctx.fillStyle = '#ff3232'; // FNCS Red
+            ctx.fill();
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            requestAnimationFrame(loop);
+        }
+
+        spawnTarget();
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>
